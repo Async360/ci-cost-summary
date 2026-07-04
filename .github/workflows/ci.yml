@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Verify dist/ is up to date
+        run: |
+          npm run build
+          if ! git diff --quiet --exit-code -- dist; then
+            echo "::error::dist/ is out of date with src/. Run 'npm run build' and commit the result."
+            git diff -- dist
+            exit 1
+          fi
+
+  dogfood:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Do something to burn a little runner time
+        run: sleep 5 && echo "pretend build step"
+
+      - name: Post a cost summary for this run
+        uses: ./
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}

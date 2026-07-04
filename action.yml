@@ -1,0 +1,28 @@
+name: 'CI Cost Summary'
+description: >-
+  Posts a per-job cost estimate for this workflow run as a job summary,
+  computed from each job's execution minutes and GitHub's own published
+  per-minute rates for hosted runners. No external service, no signup.
+author: 'Async360'
+branding:
+  icon: 'dollar-sign'
+  color: 'green'
+
+inputs:
+  github-token:
+    description: >-
+      Token used to read this run's job list via the GitHub REST API.
+      The default automatic token is sufficient; it only needs read access
+      to the current repository's Actions data.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  total-cost-usd:
+    description: 'Total estimated cost of this workflow run, in USD, under the private-repo rate model.'
+  total-billed-minutes:
+    description: 'Total billed minutes across all jobs in this run (partial minutes rounded up).'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
