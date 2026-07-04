@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "build": "esbuild src/index.js --bundle --platform=node --target=node20 --format=esm --outfile=dist/index.js",
+    "build": "node scripts/build.mjs",
     "verify-dist": "npm run build && git diff --stat --exit-code dist"
   },
   "license": "MIT",
